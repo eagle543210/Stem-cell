@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stem cell anti-aging accelerator - 衰老加速度监测系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>Stem cell anti-aging accelerator</h1>
+            <p class="subtitle">基于 DunedinPACE 逻辑的生物年龄“反向加速度”引擎</p>
+        </header>
+
+        <main>
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-card standout">
+                    <label>当前 RoA (衰老速率)</label>
+                    <div id="roa-value" class="value">1.00</div>
+                    <div id="roa-status" class="status-badge">基准状态</div>
+                </div>
+                <div class="stat-card standout">
+                    <label>预测生理年龄 (Final)</label>
+                    <div id="phys-age-value" class="value">--</div>
+                    <div class="subtitle">干预周期结束后的生物年龄</div>
+                </div>
+                <div class="stat-card">
+                    <label>预期寿命红利 (年)</label>
+                    <div id="dividend-value" class="value">0.0</div>
+                    <div class="subtitle">原本会流逝但被节省的时间</div>
+                </div>
+                <div class="stat-card">
+                    <label>每日衰老时长 (实时)</label>
+                    <div id="aging-hours" class="value">24.0h</div>
+                    <div class="subtitle">相对于标准地球时间 24h</div>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <div id="main-chart" class="chart-container"></div>
+
+                <div class="control-grid">
+                    <!-- 1. 模拟对象档案与干预配置 (Archive & Intervention) -->
+                    <div class="control-panel baseline-panel">
+                        <h3>1. 档案与干预配置 (Setup)</h3>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>患者姓名 (自动追踪)</label>
+                                <input type="text" id="patient-name" placeholder="输入姓名以关联历史数据"
+                                    style="width: 100%; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--primary); color: #fff; padding: 8px; border-radius: 6px;">
+                                <button id="view-history-btn" class="run-btn"
+                                    style="margin-top: 10px; width: 100%; font-size: 0.9em; padding: 8px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">查看历次评估
+                                    (History)</button>
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>初始年龄</label>
+                                <input type="number" id="base-age" value="60">
+                            </div>
+                            <div class="input-group">
+                                <label>评估时长 (年)</label>
+                                <input type="number" id="duration" value="10">
+                            </div>
+                        </div>
+
+                        <div class="input-group dosage-group"
+                            style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+                            <label class="highlight-label">干细胞注射剂量 (Dose): <span id="dosage-display">0</span>
+                                千万单位</label>
+                            <input type="range" id="dosage-slider" min="0" max="200" step="10" value="0">
+                            <p class="hint-text">💡 100=10亿单位(常规剂量) | 10=1亿单位 | 20=2亿单位</p>
+                        </div>
+                    </div>
+
+                    <!-- 2. 指标优化目标 (Markers Management) -->
+                    <div class="control-panel target-panel" style="grid-column: span 2;">
+                        <h3>2. 观测/预测指标目标 (Outcomes)</h3>
+
+                        <div class="category-grid" <div class="category-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                            <!-- 临床指标 -->
+                            <div class="category-col">
+                                <h4>临床 (40%)</h4>
+                                <div class="input-group">
+                                    <label>hs-CRP (炎症): <span id="crp-display">1.0</span></label>
+                                    <input type="range" id="crp-slider" min="0.1" max="10" step="0.1" value="1.0">
+                                </div>
+                                <div class="input-group">
+                                    <label>HbA1c (血糖): <span id="hba1c-display">5.4</span>%</label>
+                                    <input type="range" id="hba1c-slider" min="4.0" max="9.0" step="0.1" value="5.4">
+                                </div>
+                                <div class="input-group">
+                                    <label>Albumin (白蛋白): <span id="alb-display">4.5</span></label>
+                                    <input type="range" id="alb-slider" min="3.0" max="6.0" step="0.1" value="4.5">
+                                </div>
+                            </div>
+
+                            <!-- 生物钟/组学指标 -->
+                            <div class="category-col">
+                                <h4>核心生物钟 (40%)</h4>
+                                <div class="input-group">
+                                    <label>DNA 甲基化 (PACE): <span id="pace-display">1.0</span></label>
+                                    <input type="range" id="pace-slider" min="0.6" max="1.4" step="0.01" value="1.0">
+                                    <p class="hint-text">反映 DNA 层面老化速率</p>
+                                </div>
+                                <div class="input-group">
+                                    <label>蛋白质组健康分: <span id="proteo-display">50</span></label>
+                                    <input type="range" id="proteo-slider" min="0" max="100" step="1" value="50">
+                                    <p class="hint-text">反映蛋白质合成与功能</p>
+                                </div>
+                            </div>
+
+                            <!-- 生理/穿戴指标 -->
+                            <div class="category-col">
+                                <h4>生理表型 (20%)</h4>
+                                <div class="input-group">
+                                    <label>HRV (自主神经): <span id="hrv-display">40</span>ms</label>
+                                    <input type="range" id="hrv-slider" min="10" max="100" step="1" value="40">
+                                </div>
+                                <div class="input-group">
+                                    <label>PWV (血管硬度): <span id="pwv-display">8.5</span></label>
+                                    <input type="range" id="pwv-slider" min="5.0" max="15.0" step="0.1" value="8.5">
+                                </div>
+                                <div class="input-group">
+                                    <label>深睡比例: <span id="sleep-display">20</span>%</label>
+                                    <input type="range" id="sleep-slider" min="5" max="40" step="1" value="20">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="explanation-box"
+                            style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-left: 4px solid var(--accent); border-radius: 4px;">
+                            <label style="font-weight: 600; color: var(--accent);">SHAP 权威解释明细 (SHAP
+                                Explanations):</label>
+                            <p id="shap-explanation"
+                                style="font-size: 0.9em; margin-top: 8px; color: rgba(255,255,255,0.8);">指标保持基准，无回退贡献。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button id="run-btn" class="primary-btn pulse">运行模拟 (测试)</button>
+                    <button id="report-btn" class="secondary-btn">生成电子报告 (Print)</button>
+                </div>
+
+                <!-- 报告预览容器 (默认隐藏) -->
+                <div id="report-modal" class="report-modal" style="display:none;">
+                    <div class="report-content" id="report-print-area">
+                        <!-- 动态生成的报告内容 -->
+                    </div>
+                    <div class="modal-actions">
+                        <button onclick="window.print()" class="primary-btn">直接打印</button>
+                        <button id="close-report" class="secondary-btn">关闭预览</button>
+                    </div>
+                </div> <!-- End report-modal -->
+            </div> <!-- End chart-section -->
+        </main>
+    </div> <!-- End glass-container -->
+    <div id="history-modal" class="report-modal" style="display:none; z-index: 2000;">
+        <div class="report-content"
+            style="max-width: 800px; padding: 30px; background: #1a1a1a; border: 2px solid var(--primary);">
+            <h3>患者评估历史记录 (History)</h3>
+            <div id="history-list-container" style="margin-top: 20px; max-height: 400px; overflow-y: auto;">
+                <table style="width: 100%; border-collapse: collapse; color: #fff;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2);">
+                            <th style="padding: 10px; text-align: left;">评估时间</th>
+                            <th style="padding: 10px; text-align: left;">RoA</th>
+                            <th style="padding: 10px; text-align: left;">减龄 (岁)</th>
+                            <th style="padding: 10px; text-align: center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- 历史条目 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-actions" style="margin-top: 20px;">
+                <button id="close-history" class="secondary-btn">关闭列表</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v={{ range(1, 9999) | random }}"></script>
+</body>
+
+</html>

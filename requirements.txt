@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+numpy
+pandas
+torch
+matplotlib
+motor
+pymongo
